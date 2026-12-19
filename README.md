@@ -6,7 +6,7 @@
 
 **简体中文** | [English](README.en.md)
 
-一个原生 macOS 自动点击器和鼠标摆动器，功能上参考了 Green Dotter，但界面、源码和实现都是独立的。它只在本地运行：没有账号、没有遥测、没有许可证，也不会发起网络请求。
+一个原生 macOS 自动点击器和鼠标摆动器，支持固定点位、安全区域、随机间隔、活动暂停、全局快捷键、多显示器和中英文切换。完全在本地运行，不需要账号或联网。
 
 ![Mouse Dotter 中文界面](screenshot-zh.png)
 
@@ -28,12 +28,27 @@
 
 ### 通用
 
-- **活动暂停**：真实鼠标或键盘输入会暂停会话，设置的时间后自动恢复；Mouse Dotter 自己的合成事件会被过滤
+- **活动暂停**：真实鼠标或键盘输入会暂停会话，设置的时间后自动恢复
 - **紧急停止**：按 `Esc` 或 `Control + Option + Command + S`，也可从菜单栏停止
+- **多显示器**：每块屏幕完整覆盖选区，可跨屏拖拽框选
 - **Dock 与菜单栏图标**：应用会出现在 Dock；顶部菜单栏显示应用图标和 “Mouse Dotter” 名称，运行时名称后带 `●`
 - **设置持久化**：间隔、停止条件、目标、语言都会记住
 - **界面语言切换**：右上角 `EN / 中文` 即时切换并保存，不必重启
 - 深色模式下自动跟随系统外观
+
+## 一键安装
+
+把下面这段 Prompt 发给你的 AI Agent（Claude Code、Codex、Cursor 等）：
+
+```text
+请在这台 macOS 上安装 Mouse Dotter：
+1. 如果已有 Mouse Dotter 在运行，先让我退出旧版；不要直接结束进程。
+2. 获取源码：git clone https://github.com/BrohanTan/Mouse-Dotter.git /tmp/Mouse-Dotter
+3. 进入 /tmp/Mouse-Dotter，运行 ./build.sh（如果缺少 swiftc，先安装 Xcode Command Line Tools）。
+4. 把生成的 MouseDotter.app 复制到 /Applications，并打开它。
+5. 提醒我在“系统设置 → 隐私与安全性 → 辅助功能”里手动为 Mouse Dotter 打开权限。
+6. 不要替我修改任何系统权限或安全设置。
+```
 
 ## 下载与使用
 
@@ -80,10 +95,10 @@ MouseDotter/
 ├── Sources/
 │   ├── AppState.swift        # 会话状态机、CGEvent 点击/摆动、事件监听
 │   ├── AppSettings.swift     # 设置模型、Codable 读取与屏幕坐标转换
-│   ├── AppDelegate.swift     # 菜单栏图标、菜单、主窗口
+│   ├── AppDelegate.swift     # Dock、菜单栏图标、菜单、主窗口
 │   ├── ContentView.swift     # SwiftUI 主界面
 │   ├── Localization.swift    # 中英文文案与语言设置
-│   ├── SelectionOverlay.swift# 全屏选点 / 框选区域覆盖层
+│   ├── SelectionOverlay.swift# 多屏选区覆盖层
 │   └── main.swift            # AppKit 入口
 ├── Resources/
 │   ├── Info.plist
@@ -101,39 +116,10 @@ MouseDotter/
 
 - 原生 Swift，无第三方运行时依赖。UI 用 SwiftUI，窗口、菜单栏和事件处理用 AppKit。
 - 点击通过 `CGEvent` 的鼠标按下/抬起事件发送；移动通过连续的 `CGEvent` 鼠标移动事件完成。
-- 活动暂停用 `CGEventTap` 的只监听事件流，不阻塞真实输入。Mouse Dotter 自己发送的事件带标记，避免把自己弄暂停。
-- 多显示器坐标：内部统一使用 CoreGraphics 的全局屏幕坐标（左上角原点）。选区层会为每个 `NSScreen` 各建一个覆盖窗口，而不是用一个覆盖全桌面的合并窗口（后者会被系统移动/缩放，且在混合缩放率下坐标不可靠）；一次拖拽可以跨显示器完成，选区矩形在各屏上分别绘制。
-- 设置存在 `UserDefaults`，包含 `language` 字段；旧版本没有该字段时会自动回退到系统语言。
-- 代码和界面均为独立实现，**没有使用 Green Dotter 的源码、资源、文案、许可或更新系统**。
-
-## 隐私
-
-- 不联网，不包含分析、遥测、崩溃上报或自动更新。
-- 只在本机保存设置和点击目标坐标。
-- 需要辅助功能权限，仅用于发送点击/移动指针，以及监听真实输入来暂停。
-
-## 限制
-
-- 仅 macOS；仅 arm64。
-- 未做 Developer ID 签名和 Apple 公证（ad-hoc 签名，适合本地/自用）。
-- 同一时刻只支持一种模式，一次间隔只发送一次单击。
-- 没有原版的日历式调度、宏录制/回放、配额/试用、购买等能力。
-- 如果活动暂停对键盘输入不生效，请在 **系统设置 → 隐私与安全性 → 输入监控** 中也允许 Mouse Dotter，然后重新启动应用。
-
-## 验证
-
-本仓库的实现做过这些检查：
-
-- `swiftc` release 构建通过，`codesign --verify --deep --strict` 通过。
-- 用独立的浮动窗口作为点击接收器，Mouse Dotter 的会话点击能送达。
-- 摆动会话运行 3 次动作，指针移动了约 55 点后按次数自动停止。
-- 暂停 → 自动恢复 → `Esc` 停止的状态机流程通过。
-- 真实事件监听能捕捉鼠标移动/滚轮并使运行中的会话暂停。
-- 中文/English 切换、`UserDefaults` 读回与旧设置迁移通过。
-- 多显示器模式（主屏 + 上方副屏）下，两个覆盖窗口分别准确覆盖 1470×956 和 2048×1152 的整块屏幕；跨屏拖拽和副屏点位选择返回的全局坐标正确。
+- 活动暂停用 `CGEventTap` 的只监听事件流，不阻塞真实输入。
+- 多显示器坐标统一使用 CoreGraphics 的全局屏幕坐标；每块屏幕各建一个覆盖窗口，支持跨屏框选。
+- 设置保存在 `UserDefaults`。
 
 ## 许可
 
 MIT，详见 [LICENSE](LICENSE)。
-
-这不是 Green Dotter 的官方项目，也与原项目作者没有关联。
