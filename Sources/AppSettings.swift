@@ -141,7 +141,15 @@ enum ScreenGeometry {
         CGPoint(x: point.x, y: mainTop - point.y)
     }
 
+    static func appKitPoint(fromCG point: CGPoint) -> CGPoint {
+        CGPoint(x: point.x, y: mainTop - point.y)
+    }
+
     static func cgRect(fromAppKit rect: CGRect) -> CGRect {
+        CGRect(x: rect.minX, y: mainTop - rect.maxY, width: rect.width, height: rect.height)
+    }
+
+    static func appKitRect(fromCG rect: CGRect) -> CGRect {
         CGRect(x: rect.minX, y: mainTop - rect.maxY, width: rect.width, height: rect.height)
     }
 

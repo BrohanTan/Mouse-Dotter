@@ -105,6 +105,8 @@ enum L10n {
         "Stopped after %d %@.": "已执行 %d %@，自动停止。",
         "No click target is available.": "没有可用的点击目标。",
         "Stopped by keyboard.": "已通过键盘停止。",
+        "Click anywhere to choose the click point · Esc to cancel": "点击任意位置选择点击点位 · Esc 取消",
+        "Drag a rectangle to choose the click area · Esc to cancel": "拖拽矩形选择点击区域 · Esc 取消",
 
         // Menu bar
         "Open Mouse Dotter": "打开 Mouse Dotter",

@@ -37,9 +37,9 @@
 
 ## 下载与使用
 
-仓库里的预构建版本：[`dist/MouseDotter-0.2.0-arm64.zip`](dist/MouseDotter-0.2.0-arm64.zip)。
+仓库里的预构建版本：[`dist/MouseDotter-0.2.1-arm64.zip`](dist/MouseDotter-0.2.1-arm64.zip)。
 
-1. 解压 `MouseDotter-0.2.0-arm64.zip`，把 `MouseDotter.app` 放到任意位置后双击打开。
+1. 解压 `MouseDotter-0.2.1-arm64.zip`，把 `MouseDotter.app` 放到任意位置后双击打开。
 2. 第一次运行需要授予**辅助功能**权限：
    - 在主窗口点 **Open System Settings**
    - 进入 **系统设置 → 隐私与安全性 → 辅助功能**
@@ -102,7 +102,7 @@ MouseDotter/
 - 原生 Swift，无第三方运行时依赖。UI 用 SwiftUI，窗口、菜单栏和事件处理用 AppKit。
 - 点击通过 `CGEvent` 的鼠标按下/抬起事件发送；移动通过连续的 `CGEvent` 鼠标移动事件完成。
 - 活动暂停用 `CGEventTap` 的只监听事件流，不阻塞真实输入。Mouse Dotter 自己发送的事件带标记，避免把自己弄暂停。
-- 多显示器坐标：内部统一使用 CoreGraphics 的全局屏幕坐标（左上角原点）；选区域时在全桌面覆盖层里拖动。
+- 多显示器坐标：内部统一使用 CoreGraphics 的全局屏幕坐标（左上角原点）。选区层会为每个 `NSScreen` 各建一个覆盖窗口，而不是用一个覆盖全桌面的合并窗口（后者会被系统移动/缩放，且在混合缩放率下坐标不可靠）；一次拖拽可以跨显示器完成，选区矩形在各屏上分别绘制。
 - 设置存在 `UserDefaults`，包含 `language` 字段；旧版本没有该字段时会自动回退到系统语言。
 - 代码和界面均为独立实现，**没有使用 Green Dotter 的源码、资源、文案、许可或更新系统**。
 
@@ -130,6 +130,7 @@ MouseDotter/
 - 暂停 → 自动恢复 → `Esc` 停止的状态机流程通过。
 - 真实事件监听能捕捉鼠标移动/滚轮并使运行中的会话暂停。
 - 中文/English 切换、`UserDefaults` 读回与旧设置迁移通过。
+- 多显示器模式（主屏 + 上方副屏）下，两个覆盖窗口分别准确覆盖 1470×956 和 2048×1152 的整块屏幕；跨屏拖拽和副屏点位选择返回的全局坐标正确。
 
 ## 许可
 

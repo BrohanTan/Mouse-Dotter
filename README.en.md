@@ -37,9 +37,9 @@ A native macOS auto clicker and mouse jiggler, functionally inspired by Green Do
 
 ## Download and use
 
-Prebuilt app: [`dist/MouseDotter-0.2.0-arm64.zip`](dist/MouseDotter-0.2.0-arm64.zip).
+Prebuilt app: [`dist/MouseDotter-0.2.1-arm64.zip`](dist/MouseDotter-0.2.1-arm64.zip).
 
-1. Unzip `MouseDotter-0.2.0-arm64.zip` and open `MouseDotter.app`.
+1. Unzip `MouseDotter-0.2.1-arm64.zip` and open `MouseDotter.app`.
 2. On first launch, grant Accessibility permission:
    - Click **Open System Settings** in the window.
    - Open **System Settings → Privacy & Security → Accessibility**.
@@ -101,7 +101,7 @@ MouseDotter/
 - Native Swift with no third-party runtime dependencies. The UI is SwiftUI; window, menu-bar and event handling are AppKit.
 - Clicks are synthesized as `CGEvent` mouse-down / mouse-up events. Wiggle motion is a series of `CGEvent` mouse-moved events along an eased path.
 - Pause-on-activity uses a listen-only `CGEventTap`. Mouse Dotter's own events are tagged and ignored so the app does not pause itself.
-- All coordinates use the CoreGraphics desktop coordinate space (top-left origin). The area picker is a borderless window spanning the whole virtual desktop.
+- All coordinates use the CoreGraphics desktop coordinate space (top-left origin). The picker creates one borderless overlay window per `NSScreen`, rather than one union window over the whole desktop: macOS may reposition or constrain a single spanning window and mixed display scales make its mapping unreliable. One drag may cross displays, and the shared selection rectangle is drawn on every affected screen.
 - Settings are persisted in `UserDefaults` as JSON. The `language` field was added in 0.2.0; missing fields in older saved settings fall back to defaults and the system language.
 - This is an independent implementation. **No Green Dotter source code, assets, text, licensing, or update system is used.**
 
@@ -129,6 +129,7 @@ The implementation has been checked with:
 - The pause → auto-resume → `Esc` stop state-machine flow.
 - A real event tap that observed pointer/scroll activity and paused a running session.
 - English/Chinese switching, UserDefaults round-trip, and migration of older settings.
+- On a two-display setup (main + upper secondary), the two overlay windows matched the full 1470×956 and 2048×1152 screens, and cross-display drag selection plus secondary-display point selection returned the expected global coordinates.
 
 ## License
 

@@ -137,7 +137,7 @@ final class AppState: ObservableObject {
         notice = nil
         NotificationCenter.default.post(name: .hideMouseDotterWindow, object: nil)
 
-        SelectionOverlayController.shared.begin(kind: kind) { [weak self] result in
+        SelectionOverlayController.shared.begin(kind: kind, language: settings.language) { [weak self] result in
             Task { @MainActor in
                 guard let self else { return }
                 self.isSelecting = false
