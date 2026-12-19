@@ -15,9 +15,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var quitItem: NSMenuItem!
     private var phaseCancellable: AnyCancellable?
     private var languageCancellable: AnyCancellable?
+    private var localizableMenuItems: [(NSMenuItem, String)] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
+        NSApp.setActivationPolicy(.regular)
+        buildMainMenu()
         buildMainWindow()
         buildStatusItem()
 
@@ -63,6 +65,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: - Window
 
+    private func makeLocalizedMenuItem(
+        _ key: String,
+        action: Selector?,
+        keyEquivalent: String = ""
+    ) -> NSMenuItem {
+        let item = NSMenuItem(title: state.text(key), action: action, keyEquivalent: keyEquivalent)
+        localizableMenuItems.append((item, key))
+        return item
+    }
+
+    private func buildMainMenu() {
+        let mainMenu = NSMenu(title: "Main Menu")
+
+        let appMenuItem = NSMenuItem()
+        mainMenu.addItem(appMenuItem)
+        let appMenu = NSMenu(title: "Mouse Dotter")
+        appMenuItem.submenu = appMenu
+        appMenu.addItem(makeLocalizedMenuItem(
+            "About Mouse Dotter",
+            action: #selector(NSApplication.orderFrontStandardAboutPanel(_:))
+        ))
+        appMenu.addItem(.separator())
+        appMenu.addItem(makeLocalizedMenuItem(
+            "Hide Mouse Dotter",
+            action: #selector(NSApplication.hide(_:)),
+            keyEquivalent: "h"
+        ))
+        appMenu.addItem(.separator())
+        appMenu.addItem(makeLocalizedMenuItem(
+            "Quit Mouse Dotter",
+            action: #selector(NSApplication.terminate(_:)),
+            keyEquivalent: "q"
+        ))
+
+        let editMenuItem = NSMenuItem()
+        mainMenu.addItem(editMenuItem)
+        let editMenu = NSMenu(title: state.text("Edit"))
+        editMenuItem.submenu = editMenu
+        localizableMenuItems.append((editMenuItem, "Edit"))
+        editMenu.addItem(makeLocalizedMenuItem("Undo", action: Selector(("undo:")), keyEquivalent: "z"))
+        editMenu.addItem(makeLocalizedMenuItem("Redo", action: Selector(("redo:")), keyEquivalent: "Z"))
+        editMenu.addItem(.separator())
+        editMenu.addItem(makeLocalizedMenuItem("Cut", action: #selector(NSText.cut(_:)), keyEquivalent: "x"))
+        editMenu.addItem(makeLocalizedMenuItem("Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c"))
+        editMenu.addItem(makeLocalizedMenuItem("Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v"))
+        editMenu.addItem(makeLocalizedMenuItem("Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a"))
+
+        NSApp.mainMenu = mainMenu
+    }
+
     private func buildMainWindow() {
         let root = ContentView(state: state)
         let host = NSHostingController(rootView: root)
@@ -99,8 +151,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func buildStatusItem() {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = item.button {
-            button.title = "○"
-            button.font = NSFont.systemFont(ofSize: 17, weight: .bold)
+            button.image = menuBarIcon()
+            button.imagePosition = .imageLeading
+            button.title = "Mouse Dotter"
+            button.font = NSFont.systemFont(ofSize: 13, weight: .medium)
             button.toolTip = "Mouse Dotter"
             button.setAccessibilityLabel("Mouse Dotter")
         }
@@ -133,10 +187,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateStatusIcon()
     }
 
+    private func menuBarIcon() -> NSImage? {
+        guard let icon = NSApp.applicationIconImage?.copy() as? NSImage else {
+            let fallback = NSImage(systemSymbolName: "cursorarrow", accessibilityDescription: "Mouse Dotter")
+            fallback?.size = NSSize(width: 18, height: 18)
+            return fallback
+        }
+        icon.size = NSSize(width: 18, height: 18)
+        icon.isTemplate = false
+        return icon
+    }
+
     private func updateStatusIcon() {
         guard let button = statusItem?.button else { return }
-        button.title = state.phase == .idle ? "○" : "●"
+        button.title = state.phase.isActive ? "Mouse Dotter ●" : "Mouse Dotter"
         button.toolTip = state.text(state.phase == .idle ? "Mouse Dotter is idle" : "Mouse Dotter is running")
+        for (item, key) in localizableMenuItems {
+            item.title = state.text(key)
+        }
         openItem?.title = state.text("Open Mouse Dotter")
         startStopItem?.title = state.text(state.phase == .idle ? "Start" : "Stop")
         pauseResumeItem?.isEnabled = state.phase.isActive

@@ -30,23 +30,23 @@ A native macOS auto clicker and mouse jiggler, functionally inspired by Green Do
 
 - **Pause on activity**: real mouse and keyboard input pauses the session and resumes after a delay; Mouse Dotter filters out its own synthetic events
 - **Emergency stop**: `Esc` or `Control + Option + Command + S`, also available from the menu-bar menu
-- **Menu-bar app**: `○` when idle, `●` while running; the main window hides when a run starts
+- **Dock + menu-bar presence**: the app appears in the Dock; the menu bar shows the app icon and “Mouse Dotter”, with `●` appended while running
 - **Persistent settings**: interval, stop mode, target, and language are remembered
 - **Interface language**: switch between `EN` and `中文` from the top-right of the window; takes effect immediately
 - Follows the system appearance in light and dark mode
 
 ## Download and use
 
-Prebuilt app: [`dist/MouseDotter-0.2.1-arm64.zip`](dist/MouseDotter-0.2.1-arm64.zip).
+Prebuilt app: [`dist/MouseDotter-0.2.2-arm64.zip`](dist/MouseDotter-0.2.2-arm64.zip).
 
-1. Unzip `MouseDotter-0.2.1-arm64.zip` and open `MouseDotter.app`.
+1. Unzip `MouseDotter-0.2.2-arm64.zip` and open `MouseDotter.app`.
 2. On first launch, grant Accessibility permission:
    - Click **Open System Settings** in the window.
    - Open **System Settings → Privacy & Security → Accessibility**.
    - Enable **Mouse Dotter**, return to the window, and check the permission banner. If it is still orange, press **Re-check**.
 3. Choose **Click** or **Wiggle** and configure the target and timing.
 4. Press **Start**. The main window hides.
-5. To pause, use the `●` menu-bar item or simply use the mouse/keyboard (when pause-on-activity is enabled).
+5. To pause, use the “Mouse Dotter ●” menu-bar item or simply use the mouse/keyboard (when pause-on-activity is enabled).
 6. To stop, press `Esc` or `⌃⌥⌘S`, use the menu-bar menu, or click **Stop** in the main window.
 
 > For a safe area, draw a rectangle over something harmless. Avoid areas with delete, send, or payment buttons.
